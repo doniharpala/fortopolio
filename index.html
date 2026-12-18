@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doni Harpala | Portfolio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- =====================================================
+       URUTAN FILE INI (nomor sama kayak di style.css)
+       9  Intro        3  Navbar + tombol tema
+       1  Latar bintang 4  Hero
+       4  About        5  Film
+       6  Musik        -  Portfolio (projek)
+       7  Contact      8  Footer
+       ===================================================== -->
+
+
+  <!-- ========== 9. INTRO (layar pembuka blur + loading) ========== -->
+  <div class="intro" id="intro">
+    <div class="orb o1"></div>
+    <div class="orb o2"></div>
+    <div class="orb o3"></div>
+
+    <div class="intro-isi">
+      <h1 class="intro-nama">Doni Harpala</h1>
+      <div class="intro-loading">
+        <span class="spinner"></span>
+        <span>Loading<span class="titik"></span></span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ========== 1. LATAR BINTANG (digambar oleh script.js) ========== -->
+  <canvas id="stars"></canvas>
+
+
+  <!-- ========== 3. NAVBAR + TOMBOL TEMA ========== -->
+  <nav class="navbar">
+    <span class="nav-pill"></span>
+    <a href="#home" class="active">Home</a>
+    <a href="#about">About</a>
+    <a href="#film">Film</a>
+    <a href="#musik">Musik</a>
+    <a href="#portfolio">Portfolio</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <button class="tema" id="temaBtn" aria-label="Ganti tema">☀️</button>
+
+
+  <!-- ========== 4. HERO (halaman depan) ========== -->
+  <section id="home" class="hero">
+    <div class="hero-text">
+      <h1>Welcome to <br><span>My Portfolio</span></h1>
+
+      <!-- teks ketikan, diisi oleh script.js -->
+      <h3 class="typing"><span id="typing-text"></span><span class="cursor"></span></h3>
+
+      <p>Halo, gua Doni Harpala, mahasiswa Teknik Informatika. Saya berumur 18 Tahun dan alamat saya tinggal di pasaman timur lebih
+        lebih tepatnya di panti/petok, saya memiliki cita cita jadi programer dan memutuskan lanjut kuliah ke UPIYPTK yg dimana saya mengambil teknik
+        Informatika.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="#portfolio" class="btn btn-primary">Lihat Projek</a>
+        <a href="#contact" class="btn btn-ghost">Hubungi Saya</a>
+      </div>
+    </div>
+
+    <!-- tempat kartu ID gantung (digambar oleh script.js) -->
+    <div id="card-area"></div>
+  </section>
+
+
+  <!-- ========== 4. ABOUT ME ========== -->
+  <section id="about" class="section reveal tentang">
+    <h2 class="tentang-title">About Me</h2>
+
+    <div class="tentang-grid">
+
+      <!-- foto bulat + cincin + badge melayang -->
+      <div class="tentang-foto">
+        <div class="ring"></div>
+        <img src="assets/doni3.jpeg" alt="Doni Harpala">
+        <span class="badge b1">HTML</span>
+        <span class="badge b2">CSS</span>
+        <span class="badge b3">JS</span>
+        <span class="badge b4">PHP</span>
+      </div>
+
+      <!-- teks, statistik, bar skill -->
+      <div class="tentang-isi">
+        <p>
+          Halo, gua <strong>Doni Harpala</strong>, 18 tahun, mahasiswa Teknik
+          Informatika di UPI YPTK. Lagi belajar bikin web dari nol, dan
+          sejauh ini lebih sering ketemu error daripada pujian.
+        </p>
+
+        <!-- angka menghitung naik dari 0 sampai data-target -->
+        <div class="stats">
+          <div class="stat"><b data-target="18">0</b><small>Tahun</small></div>
+          <div class="stat"><b data-target="5">0</b><small>Projek</small></div>
+          <div class="stat"><b data-target="2">0</b><small>Bahasa dipelajari</small></div>
+        </div>
+
+        <!-- bar skill: ubah angka --v untuk ngatur panjang bar -->
+        <div class="bars">
+          <div class="bar"><span class="label">HTML</span><div class="track"><i style="--v:85%"></i></div></div>
+          <div class="bar"><span class="label">CSS</span><div class="track"><i style="--v:70%"></i></div></div>
+          <div class="bar"><span class="label">JavaScript</span><div class="track"><i style="--v:50%"></i></div></div>
+          <div class="bar"><span class="label">Python</span><div class="track"><i style="--v:60%"></i></div></div>
+          <div class="bar"><span class="label">PHP</span><div class="track"><i style="--v:40%"></i></div></div>
+        </div>
+
+        <a href="#contact" class="btn btn-primary">Hubungi Saya</a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ========== 5. FILM FAVORIT ========== -->
+  <section id="film" class="section reveal film">
+    <h2>Film Favorit</h2>
+    <p class="film-sub">Tontonan yang bikin lupa waktu.</p>
+
+    <div class="film-wrap" id="filmWrap">
+      <div class="film-track" id="filmTrack">
+        <div class="film-card"><img src="assets/dragon1.jpg" alt="How To Train Your Dragon"><h3>How To Train Your Dragon</h3></div>
+        <div class="film-card"><img src="assets/puss in boots.jpg" alt="Puss in Boots"><h3>Puss in Boots</h3></div>
+        <div class="film-card"><img src="assets/dracula.jpg" alt="Hotel Transylvania"><h3>Hotel Transylvania</h3></div>
+        <div class="film-card"><img src="assets/spongebob.jpg" alt="SpongeBob SquarePants"><h3>SpongeBob SquarePants</h3></div>
+        <div class="film-card"><img src="assets/dragon nest.jpg" alt="Dragon Nest"><h3>Dragon Nest</h3></div>
+        <div class="film-card"><img src="assets/ice age.jpg" alt="Ice Age"><h3>Ice Age</h3></div>
+        <div class="film-card"><img src="assets/madagaskar.jpg" alt="Madagascar"><h3>Madagascar</h3></div>
+        <div class="film-card"><img src="assets/kungfu panda.jpg" alt="Kung Fu Panda 3"><h3>Kung Fu Panda 3</h3></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ========== 6. MUSIK (embed Spotify) ========== -->
+  <section id="musik" class="section reveal musik">
+    <div class="musik-box">
+
+      <div class="musik-teks">
+        <h2>A little music.<br><span>A lot of ideas.</span></h2>
+        <p>Musik yang menemani gua ngoding. Intip playlist yang lagi sering gua putar.</p>
+        <a class="btn btn-ghost" href="https://open.spotify.com/playlist/6wvhxGXnx5sEvK57hV0ff5" target="_blank" rel="noopener">Buka di Spotify ↗</a>
+      </div>
+
+      <div class="musik-player">
+        <iframe
+          style="border-radius:12px"
+          src="https://open.spotify.com/embed/playlist/6wvhxGXnx5sEvK57hV0ff5?utm_source=generator"
+          width="100%" height="352" frameborder="0" allowfullscreen=""
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"></iframe>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ========== PORTFOLIO (daftar projek) ========== -->
+  <section id="portfolio" class="section reveal">
+    <h2>Portfolio</h2>
+
+    <div class="cards">
+      <article class="project">
+        <h3>Nama Projek 1</h3>
+        <p>Deskripsi singkat projek dan teknologi yang dipakai.</p>
+        <a href="#">Lihat</a>
+      </article>
+      <article class="project">
+        <h3>Nama Projek 2</h3>
+        <p>Deskripsi singkat projek dan teknologi yang dipakai.</p>
+        <a href="#">Lihat</a>
+      </article>
+      <article class="project">
+        <h3>Nama Projek 3</h3>
+        <p>Deskripsi singkat projek dan teknologi yang dipakai.</p>
+        <a href="#">Lihat</a>
+      </article>
+    </div>
+  </section>
+
+
+  <!-- ========== 7. CONTACT ========== -->
+  <section id="contact" class="section reveal kontak">
+    <h2 class="kontak-title">Hubungi Saya</h2>
+
+    <div class="kontak-grid">
+
+      <!-- kartu kiri: kirim pesan + sosmed -->
+      <div class="kartu">
+        <h3 class="biru">Hubungi</h3>
+        <p class="kecil">Ada yang mau didiskusikan? Langsung kirim pesan aja ya...</p>
+
+        <form id="formPesan">
+          <label>Nama</label>
+          <input type="text" id="pNama" placeholder="Nama Anda" required>
+          <label>Email</label>
+          <input type="email" id="pEmail" placeholder="Email Anda" required>
+          <label>Pesan</label>
+          <textarea id="pIsi" rows="4" placeholder="Pesan Anda" required></textarea>
+          <button type="submit" class="btn btn-primary tombol">Kirim Pesan</button>
+        </form>
+
+        <h4 class="findme">FIND ME</h4>
+        <a class="sosmed" href="https://instagram.com/" target="_blank" rel="noopener">
+          <span class="ikon ig">IG</span>
+          <span><b>Instagram</b><small>@usernamelu</small></span>
+        </a>
+        <a class="sosmed" href="https://vm.tiktok.com/ZS9afarrTQMQR-bqRaT/" target="_blank" rel="noopener">
+          <span class="ikon tt">TT</span>
+          <span><b>TikTok</b><small>@usernamelu</small></span>
+        </a>
+        <a class="sosmed" href="https://github.com/usernamelu" target="_blank" rel="noopener">
+          <span class="ikon gh">GH</span>
+          <span><b>GitHub</b><small>@usernamelu</small></span>
+        </a>
+      </div>
+
+      <!-- kartu kanan: komentar -->
+      <div class="kartu">
+        <h3>Komentar (<span id="jumlah">0</span>)</h3>
+
+        <form id="formKomentar">
+          <label>Nama</label>
+          <input type="text" id="kNama" placeholder="Masukkan nama kamu" required maxlength="30">
+          <label>Komentar</label>
+          <textarea id="kIsi" rows="4" placeholder="Tulis komentar kamu di sini..." required maxlength="300"></textarea>
+          <label>Foto Profil (opsional)</label>
+          <input type="file" id="kFoto" accept="image/*">
+          <small class="kecil">Ukuran file maksimal 5 MB</small>
+          <button type="submit" class="btn btn-primary tombol">Kirim Komentar</button>
+        </form>
+
+        <div id="daftarKomentar"></div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ========== 8. FOOTER ========== -->
+  <footer class="footer">
+    <div class="footer-atas">
+
+      <div class="footer-brand">
+        <h3>Donnzzs.dev</h3>
+        <p>Belajar membangun web dari nol, satu baris kode dalam satu waktu.</p>
+      </div>
+
+      <div class="footer-kolom">
+        <h4>NAVIGASI</h4>
+        <a href="#home">Beranda</a>
+        <a href="#about">Tentang Saya</a>
+        <a href="#film">Film</a>
+        <a href="#musik">Musik</a>
+        <a href="#portfolio">Portofolio</a>
+        <a href="#contact">Kontak</a>
+      </div>
+
+      <div class="footer-kolom">
+        <h4>TERHUBUNG</h4>
+        <div class="footer-ikon">
+          <a href="https://github.com/usernamelu" target="_blank" rel="noopener" aria-label="GitHub">GH</a>
+          <a href="https://instagram.com/usernamelu" target="_blank" rel="noopener" aria-label="Instagram">IG</a>
+          <a href="https://tiktok.com/@usernamelu" target="_blank" rel="noopener" aria-label="TikTok">TT</a>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer-bawah">
+      <span>&copy; 2026 Doni Harpala. All rights reserved.</span>
+      <a href="#home" class="ke-atas">Kembali ke Atas ↑</a>
+    </div>
+  </footer>
+
+
+  <!-- JavaScript selalu paling bawah, biar semua elemen di atas udah ada duluan -->
+  <script src="script.js"></script>
+</body>
+</html>
