@@ -654,3 +654,256 @@
 
   render();   // tampilkan komentar yang sudah tersimpan saat halaman dibuka
 })();
+
+
+// =========================================
+// PROJECT MODAL - MULTI PROJECT
+// =========================================
+(function () {
+  const modal = document.getElementById("projectModal");
+  const tutup = document.getElementById("tutupModal");
+  const overlay = document.getElementById("tutupOverlay");
+
+  const gambar = document.getElementById("gambarUtama");
+  const counter = document.getElementById("galleryCounter");
+  const prev = document.getElementById("gambarSebelumnya");
+  const next = document.getElementById("gambarBerikutnya");
+
+  const judul = document.getElementById("detailJudul");
+  const kategori = document.getElementById("detailKategori");
+  const deskripsi = document.getElementById("detailDeskripsi");
+  const teknologi = document.getElementById("detailTeknologi");
+  const fitur = document.getElementById("detailFitur");
+
+  if (
+    !modal || !tutup || !overlay || !gambar || !counter ||
+    !prev || !next || !judul || !kategori || !deskripsi ||
+    !teknologi || !fitur
+  ) return;
+
+  // DATA SETIAP PROJECT
+  const projects = {
+    lontong: {
+      judul: "Website Penjualan LontongBalap",
+      kategori: "WEB DEVELOPMENT",
+      deskripsi: "LontongBalap merupakan website penjualan makanan yang dibuat untuk menampilkan produk dan membantu proses pemesanan secara online.",
+      gambar: [
+        "assets/lontong1.png",
+        "assets/lontong2.png",
+        "assets/lontong3.png"
+      ],
+      teknologi: ["HTML", "CSS", "JavaScript", "PHP", "MySQL"],
+      fitur: [
+        "Tampilan halaman utama dan menu makanan.",
+        "Pengelolaan data menggunakan database.",
+        "Sistem penjualan dan pemesanan."
+      ]
+    },
+
+    portfolio: {
+      judul: "Website Portfolio",
+      kategori: "WEB DEVELOPMENT",
+      deskripsi: "Deskripsi proyek ini bisa lu ubah sendiri nanti.",
+      gambar: [
+        "assets/porto2.png",
+        "assets/porto1.png",
+        "assets/porto3.png"
+      ],
+      teknologi: ["HTML", "CSS", "JavaScript"],
+      fitur: [
+        "Fitur pertama bisa lu ubah nanti.",
+        "Fitur kedua bisa lu ubah nanti."
+      ]
+    }
+  };
+
+  let daftarGambar = [];
+  let index = 0;
+
+  function tampilkanGambar() {
+    gambar.style.opacity = "0";
+
+    setTimeout(() => {
+      gambar.src = daftarGambar[index];
+      gambar.style.opacity = "1";
+      counter.textContent = `${index + 1} / ${daftarGambar.length}`;
+    }, 120);
+
+    // Sembunyikan tombol jika gambar hanya satu
+    const banyakGambar = daftarGambar.length > 1;
+    prev.style.display = banyakGambar ? "block" : "none";
+    next.style.display = banyakGambar ? "block" : "none";
+    counter.style.display = banyakGambar ? "block" : "none";
+  }
+
+  function bukaModal(namaProject) {
+    const project = projects[namaProject];
+    if (!project) return;
+
+    daftarGambar = project.gambar;
+    index = 0;
+
+    judul.textContent = project.judul;
+    kategori.textContent = project.kategori;
+    deskripsi.textContent = project.deskripsi;
+
+    teknologi.innerHTML = "";
+    project.teknologi.forEach((item) => {
+      const span = document.createElement("span");
+      span.textContent = item;
+      teknologi.appendChild(span);
+    });
+
+    fitur.innerHTML = "";
+    project.fitur.forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      fitur.appendChild(li);
+    });
+
+    modal.classList.add("active");
+    document.body.style.overflow = "hidden";
+
+    tampilkanGambar();
+  }
+
+  function tutupModal() {
+    modal.classList.remove("active");
+    document.body.style.overflow = "";
+  }
+
+  function berikutnya() {
+    index = (index + 1) % daftarGambar.length;
+    tampilkanGambar();
+  }
+
+  function sebelumnya() {
+    index = (index - 1 + daftarGambar.length) % daftarGambar.length;
+    tampilkanGambar();
+  }
+
+  // Klik kartu project
+  document.querySelectorAll(".project-open").forEach((tombol) => {
+    tombol.addEventListener("click", () => {
+      bukaModal(tombol.dataset.project);
+    });
+  });
+
+  tutup.addEventListener("click", tutupModal);
+  overlay.addEventListener("click", tutupModal);
+  next.addEventListener("click", berikutnya);
+  prev.addEventListener("click", sebelumnya);
+
+  // Keyboard
+  document.addEventListener("keydown", (e) => {
+    if (!modal.classList.contains("active")) return;
+
+    if (e.key === "Escape") tutupModal();
+    if (e.key === "ArrowRight" && daftarGambar.length > 1) berikutnya();
+    if (e.key === "ArrowLeft" && daftarGambar.length > 1) sebelumnya();
+  });
+})();
+
+// =========================================
+// PORTFOLIO: PINDAH TAB
+// Pola sama kayak navbar: pil biru digeser pakai
+// offsetLeft (posisi tombol) dan offsetWidth (lebar tombol).
+// =========================================
+(function () {
+  const tabs = document.querySelectorAll(".tab-btn");
+  const panels = document.querySelectorAll(".tab-panel");
+  const pill = document.querySelector(".tab-pill");
+  if (!tabs.length || !pill) return;
+
+  function pindah(btn) {
+    if (!btn) return;
+    // tombol & panel yang cocok dikasih class "active", sisanya dicopot
+    tabs.forEach((t) => t.classList.toggle("active", t === btn));
+    panels.forEach((p) => p.classList.toggle("active", p.id === "tab-" + btn.dataset.tab));
+    // geser pil ke tombol itu
+    pill.style.width = btn.offsetWidth + "px";
+    pill.style.transform = "translateX(" + btn.offsetLeft + "px)";
+  }
+  const aktif = () => document.querySelector(".tab-btn.active");
+
+  tabs.forEach((t) => t.addEventListener("click", () => pindah(t)));
+
+  // posisi awal tanpa animasi biar pil nggak meluncur dari kiri
+  pill.style.transition = "none";
+  pindah(aktif());
+  requestAnimationFrame(() => (pill.style.transition = ""));
+
+  window.addEventListener("load", () => pindah(aktif()));
+  window.addEventListener("resize", () => pindah(aktif()));
+})();
+
+// =========================================
+// NAVBAR HP: BUKA / TUTUP MENU HAMBURGER
+// classList.toggle("open", true/false) = pasang/copot class "open".
+// CSS yang ngurus tampil-sembunyinya.
+// =========================================
+(function () {
+  const btn = document.getElementById("hamburger");
+  const nav = document.querySelector(".navbar");
+  if (!btn || !nav) return;
+
+  function set(buka) {
+    nav.classList.toggle("open", buka);
+    btn.classList.toggle("open", buka);
+    btn.setAttribute("aria-expanded", buka);
+  }
+
+  // klik tombol: buka kalau lagi tutup, tutup kalau lagi buka
+  btn.addEventListener("click", () => set(!nav.classList.contains("open")));
+
+  // klik salah satu menu: tutup panelnya
+  nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => set(false)));
+
+  // klik di luar menu: tutup
+  document.addEventListener("click", (e) => {
+    if (!nav.contains(e.target) && !btn.contains(e.target)) set(false);
+  });
+
+  // tekan Esc: tutup
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+
+  // layar dilebarin balik ke laptop: reset
+  window.addEventListener("resize", () => { if (window.innerWidth > 800) set(false); });
+})();
+
+// =========================================
+// EFEK CAHAYA NGIKUTIN KURSOR
+// Cahaya nggak loncat langsung ke kursor, tapi "ngejar" pelan-pelan.
+// Rumusnya: posisi += (target - posisi) * 0.12
+// Tiap frame dia nutup 12% dari sisa jarak, makin dekat makin pelan.
+// Itu yang bikin geraknya halus (namanya lerp).
+// =========================================
+(function () {
+  // HP (tanpa kursor) dan orang yang matiin animasi: skip semua
+  if (window.matchMedia("(hover: none)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const glow = document.createElement("div");
+  glow.className = "cursor-glow";
+  document.body.appendChild(glow);
+
+  let tx = window.innerWidth / 2, ty = window.innerHeight / 2;   // target = posisi kursor
+  let x = tx, y = ty;                                            // posisi cahaya sekarang
+
+  window.addEventListener("pointermove", (e) => {
+    tx = e.clientX;
+    ty = e.clientY;
+    glow.classList.add("on");          // munculin pas kursor gerak
+  });
+
+  // kursor keluar dari jendela: cahaya memudar
+  document.documentElement.addEventListener("mouseleave", () => glow.classList.remove("on"));
+
+  function loop() {
+    x += (tx - x) * 0.12;
+    y += (ty - y) * 0.12;
+    glow.style.transform = "translate(" + x + "px," + y + "px)";
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
