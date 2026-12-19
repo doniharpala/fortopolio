@@ -1682,3 +1682,358 @@ section[id] { scroll-margin-top: 20px; }
 @media (hover: none) {
   .cursor-glow { display: none; }
 }
+
+/* =========================================
+   SALAM SESUAI JAM (label kecil di atas judul hero)
+   ========================================= */
+.hero .salam {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  border-radius: 999px;
+  /* delay 2 detik biar munculnya pas intro udah kelar */
+  animation: masuk 0.8s cubic-bezier(0.22, 1, 0.36, 1) 2s both;
+}
+
+[data-theme="light"] .hero .salam { color: #2563eb; }
+
+/* =========================================
+   TOMBOL DOWNLOAD CV
+   ========================================= */
+.hero-buttons { flex-wrap: wrap; }   /* 3 tombol muat di HP, turun ke baris bawah */
+
+.btn-cv {
+  color: #60a5fa;
+  background: transparent;
+  border: 1px solid rgba(96, 165, 250, 0.5);
+}
+.btn-cv:hover { background: rgba(59, 130, 246, 0.15); }
+
+[data-theme="light"] .btn-cv { color: #2563eb; border-color: rgba(37, 99, 235, 0.45); }
+[data-theme="light"] .btn-cv:hover { background: rgba(59, 130, 246, 0.1); }
+
+/* =========================================
+   TOMBOL MUSIK (di kiri tombol tema)
+   ========================================= */
+.musik-btn {
+  position: fixed;
+  top: 20px;
+  right: 76px;                 /* 20px (jarak tema) + 44px (lebar tema) + 12px celah */
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  cursor: pointer;
+  color: inherit;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  backdrop-filter: blur(10px);
+  z-index: 20;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s;
+}
+.musik-btn:hover { transform: scale(1.08); }
+
+/* tema terang: taruh SEBELUM .main biar border biru tetap menang */
+[data-theme="light"] .musik-btn {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(0, 0, 0, 0.12);
+}
+
+/* lagi muter: border biru + denyut halus */
+.musik-btn.main {
+  border-color: rgba(96, 165, 250, 0.7);
+  animation: denyut 2s ease-in-out infinite;
+}
+@keyframes denyut {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5); }
+  50%      { box-shadow: 0 0 0 8px rgba(59, 130, 246, 0); }
+}
+
+/* =========================================
+   KARTU PROJEK MIRING 3D (tilt)
+   --rx / --ry = sudut miring, diisi script.js
+   --mx / --my = posisi kilau, diisi script.js
+   ========================================= */
+#portfolio .project {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+
+/* hover lama cuma naik 9px, sekarang naik + tetap bisa miring */
+#portfolio .project:hover {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-9px);
+}
+
+/* pas kursor lagi gerak di atas kartu: respons cepat, jangan ngelag */
+#portfolio .project.tilt-aktif {
+  transition: transform 0.1s ease-out, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* kilau cahaya yang ngikutin kursor */
+#portfolio .project::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.12),
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;           /* klik tembus ke kartu */
+}
+#portfolio .project:hover::after { opacity: 1; }
+
+/* =========================================
+   TEKS GLITCH (pas di-hover)
+   Teks asli ditiru dua kali lewat ::before dan ::after.
+   Tiap tiruan diwarnai beda, dipotong-potong (clip-path), digeser-geser.
+   ========================================= */
+.glitch {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);        /* isinya diambil dari atribut data-text */
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;                      /* tersembunyi sampai di-hover */
+  pointer-events: none;
+}
+.glitch::before { color: #06b6d4; }   /* tiruan cyan */
+.glitch::after  { color: #f43f5e; }   /* tiruan merah muda */
+
+.glitch:hover::before {
+  opacity: 1;
+  animation: glitch-a 0.5s steps(2, end) infinite;
+}
+.glitch:hover::after {
+  opacity: 1;
+  animation: glitch-b 0.5s steps(2, end) infinite;
+}
+
+/* clip-path: inset(atas kanan bawah kiri) = bagian yang masih kelihatan.
+   Tiap keyframe motong irisan tipis di tinggi yang beda-beda. */
+@keyframes glitch-a {
+  0%   { clip-path: inset(20% 0 60% 0); transform: translate(-3px, 0); }
+  20%  { clip-path: inset(60% 0 10% 0); transform: translate(3px, 0); }
+  40%  { clip-path: inset(40% 0 40% 0); transform: translate(-2px, 0); }
+  60%  { clip-path: inset(80% 0 5% 0);  transform: translate(2px, 0); }
+  80%  { clip-path: inset(10% 0 75% 0); transform: translate(-3px, 0); }
+  100% { clip-path: inset(50% 0 30% 0); transform: translate(0, 0); }
+}
+@keyframes glitch-b {
+  0%   { clip-path: inset(70% 0 10% 0); transform: translate(3px, 0); }
+  20%  { clip-path: inset(10% 0 70% 0); transform: translate(-3px, 0); }
+  40%  { clip-path: inset(50% 0 30% 0); transform: translate(2px, 0); }
+  60%  { clip-path: inset(30% 0 55% 0); transform: translate(-2px, 0); }
+  80%  { clip-path: inset(85% 0 0 0);   transform: translate(3px, 0); }
+  100% { clip-path: inset(0 0 85% 0);   transform: translate(0, 0); }
+}
+
+/* =========================================
+   TEMA KETIGA: HACKER (hijau neon di atas hitam)
+   Aktif kalau <html data-theme="hacker">.
+   Isinya cuma timpaan warna, tata letak nggak berubah.
+   ========================================= */
+[data-theme="hacker"] { --bintang: #00ff66; }
+
+[data-theme="hacker"] body {
+  background: #000;
+  color: #00ff66;
+  font-family: "Courier New", Consolas, monospace;
+}
+[data-theme="hacker"] button,
+[data-theme="hacker"] input,
+[data-theme="hacker"] textarea { font-family: inherit; }
+
+/* garis scanline layar CRT, tipis dan klik tembus */
+[data-theme="hacker"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.18) 3px
+  );
+}
+
+/* ----- teks ----- */
+[data-theme="hacker"] .hero p,
+[data-theme="hacker"] .section p,
+[data-theme="hacker"] .tentang-isi p,
+[data-theme="hacker"] .komen p,
+[data-theme="hacker"] .kecil,
+[data-theme="hacker"] .stat small,
+[data-theme="hacker"] .sosmed small,
+[data-theme="hacker"] .komen small,
+[data-theme="hacker"] .tech-item span,
+[data-theme="hacker"] .bar .label,
+[data-theme="hacker"] .kartu label,
+[data-theme="hacker"] .modal-info p,
+[data-theme="hacker"] .modal-info li,
+[data-theme="hacker"] .gallery-counter,
+[data-theme="hacker"] #portfolio .project p,
+[data-theme="hacker"] .project-info p { color: #00c850; }
+
+[data-theme="hacker"] .hero h1,
+[data-theme="hacker"] .section h2,
+[data-theme="hacker"] .tentang-isi strong,
+[data-theme="hacker"] .timeline-title,
+[data-theme="hacker"] .tl-item h4,
+[data-theme="hacker"] .sertif h3,
+[data-theme="hacker"] .kartu h3,
+[data-theme="hacker"] .footer-brand h3,
+[data-theme="hacker"] .stat b,
+[data-theme="hacker"] .project-info h3,
+[data-theme="hacker"] #portfolio .project h3 {
+  color: #00ff66;
+  text-shadow: 0 0 8px rgba(0, 255, 102, 0.45);   /* efek neon menyala */
+}
+
+/* judul gradasi (About Me, Hubungi Saya, "A lot of ideas") */
+[data-theme="hacker"] .section h2.tentang-title,
+[data-theme="hacker"] .section h2.kontak-title,
+[data-theme="hacker"] .musik-teks h2 span {
+  background: linear-gradient(90deg, #00ff66, #b6ffd0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+/* bagian-bagian yang tadinya biru */
+[data-theme="hacker"] .hero h1 span,
+[data-theme="hacker"] .typing,
+[data-theme="hacker"] .project-category,
+[data-theme="hacker"] .tl-tahun,
+[data-theme="hacker"] .kartu h3.biru,
+[data-theme="hacker"] .footer-kolom h4 { color: #00ff66; }
+[data-theme="hacker"] .cursor { background: #00ff66; }
+
+/* ----- kartu ----- */
+[data-theme="hacker"] .kartu,
+[data-theme="hacker"] .stat,
+[data-theme="hacker"] .musik-box,
+[data-theme="hacker"] .sertif,
+[data-theme="hacker"] .tech-item,
+[data-theme="hacker"] .porto-tabs,
+[data-theme="hacker"] .sosmed,
+[data-theme="hacker"] #portfolio .project {
+  background: rgba(0, 18, 4, 0.8);
+  border-color: rgba(0, 255, 102, 0.25);
+}
+[data-theme="hacker"] .stat:hover,
+[data-theme="hacker"] .sosmed:hover,
+[data-theme="hacker"] .sertif:hover,
+[data-theme="hacker"] .tech-item:hover,
+[data-theme="hacker"] .film-card:hover { border-color: #00ff66; }
+
+/* ----- tombol ----- */
+[data-theme="hacker"] .btn-primary { background: #00b84a; color: #000; font-weight: 700; }
+[data-theme="hacker"] .btn-primary:hover { background: #00ff66; }
+[data-theme="hacker"] .btn-ghost { background: rgba(0, 255, 102, 0.08); color: #00ff66; }
+[data-theme="hacker"] .btn-ghost:hover { background: rgba(0, 255, 102, 0.18); }
+[data-theme="hacker"] .btn-cv { color: #00ff66; border-color: rgba(0, 255, 102, 0.5); }
+[data-theme="hacker"] .btn:hover { box-shadow: 0 8px 20px rgba(0, 255, 102, 0.25); }
+
+/* ----- navbar + tombol melayang ----- */
+[data-theme="hacker"] .navbar,
+[data-theme="hacker"] .tema,
+[data-theme="hacker"] .musik-btn,
+[data-theme="hacker"] .hamburger {
+  background: rgba(0, 14, 3, 0.9);
+  border-color: rgba(0, 255, 102, 0.3);
+}
+[data-theme="hacker"] .musik-btn.main { border-color: #00ff66; }
+[data-theme="hacker"] .hamburger span { background: #00ff66; }
+[data-theme="hacker"] .navbar a,
+[data-theme="hacker"] .tab-btn { color: #00aa44; }
+[data-theme="hacker"] .navbar a:hover,
+[data-theme="hacker"] .navbar a.active,
+[data-theme="hacker"] .tab-btn:hover,
+[data-theme="hacker"] .tab-btn.active { color: #00ff66; }
+[data-theme="hacker"] .nav-pill,
+[data-theme="hacker"] .tab-pill {
+  background: rgba(0, 255, 102, 0.15);
+  border-color: rgba(0, 255, 102, 0.5);
+}
+@media (max-width: 800px) {
+  [data-theme="hacker"] .navbar a.active { background: rgba(0, 255, 102, 0.15); }
+}
+
+/* ----- About, timeline, skill ----- */
+[data-theme="hacker"] .ring { background: conic-gradient(#00ff66, #006622, #b6ffd0, #00ff66); }
+[data-theme="hacker"] .badge { color: #00ff66; background: rgba(0, 14, 3, 0.9); border-color: rgba(0, 255, 102, 0.5); }
+[data-theme="hacker"] .track i { background: linear-gradient(90deg, #00aa44, #00ff66); }
+[data-theme="hacker"] .timeline::before { background: linear-gradient(#00ff66, #006622, transparent); }
+[data-theme="hacker"] .tl-dot { background: #000; border-color: #00ff66; box-shadow: 0 0 12px rgba(0, 255, 102, 0.7); }
+[data-theme="hacker"] .tl-tahun,
+[data-theme="hacker"] .tech-list span {
+  color: #00ff66;
+  background: rgba(0, 255, 102, 0.1);
+  border-color: rgba(0, 255, 102, 0.35);
+}
+
+/* ----- popup, form ----- */
+[data-theme="hacker"] .modal-content { background: #000a02; border-color: rgba(0, 255, 102, 0.3); }
+[data-theme="hacker"] .kartu input[type="text"],
+[data-theme="hacker"] .kartu input[type="email"],
+[data-theme="hacker"] .kartu textarea {
+  color: #00ff66;
+  background: rgba(0, 255, 102, 0.05);
+  border-color: rgba(0, 255, 102, 0.25);
+}
+[data-theme="hacker"] .kartu input:focus,
+[data-theme="hacker"] .kartu textarea:focus {
+  border-color: #00ff66;
+  box-shadow: 0 0 0 3px rgba(0, 255, 102, 0.2);
+}
+
+/* ----- efek tambahan ----- */
+[data-theme="hacker"] .scroll-progress {
+  background: linear-gradient(90deg, #00aa44, #00ff66);
+  box-shadow: 0 0 10px rgba(0, 255, 102, 0.7);
+}
+[data-theme="hacker"] .cursor-glow {
+  background: radial-gradient(circle, rgba(0, 255, 102, 0.2), transparent 65%);
+}
+
+/* ----- intro ----- */
+[data-theme="hacker"] .intro { background: rgba(0, 8, 2, 0.8); }
+[data-theme="hacker"] .o1,
+[data-theme="hacker"] .o2,
+[data-theme="hacker"] .o3 { background: #00aa44; }
+[data-theme="hacker"] .intro-nama { text-shadow: 0 0 20px rgba(0, 255, 102, 0.9), 0 0 50px rgba(0, 255, 102, 0.6); }
+[data-theme="hacker"] .intro-loading { color: #00ff66; }
+[data-theme="hacker"] .spinner {
+  border-color: rgba(0, 255, 102, 0.25);
+  border-top-color: #00ff66;
+  box-shadow: 0 0 14px rgba(0, 255, 102, 0.7);
+}
+
+/* ----- footer ----- */
+[data-theme="hacker"] .footer { background: rgba(0, 10, 2, 0.8); border-top-color: rgba(0, 255, 102, 0.25); }
+[data-theme="hacker"] .footer-kolom > a,
+[data-theme="hacker"] .footer-ikon a,
+[data-theme="hacker"] .ke-atas { color: #00c850; }
+[data-theme="hacker"] .footer-bawah { color: #009940; border-top-color: rgba(0, 255, 102, 0.2); }

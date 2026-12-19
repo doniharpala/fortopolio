@@ -19,6 +19,18 @@
   const ctx = canvas.getContext("2d");   // "pena" untuk menggambar 2D
   let stars = [];
 
+    // warna bintang diambil dari variabel CSS --bintang (kalau kosong: putih)
+  let warna = "#fff";
+  function ambilWarna() {
+    warna = getComputedStyle(document.documentElement).getPropertyValue("--bintang").trim() || "#fff";
+  }
+  // tiap atribut data-theme berubah, ambil ulang warnanya
+  new MutationObserver(ambilWarna).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+  ambilWarna();
+
   // bikin 120 bintang dengan posisi, ukuran, dan kecepatan acak
   function initStars() {
     canvas.width = window.innerWidth;
@@ -34,7 +46,7 @@
   // dipanggil terus-menerus: hapus layar, gambar ulang, geser sedikit
   function drawStars() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#fff";
+        ctx.fillStyle = warna;
     for (const s of stars) {
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);   // lingkaran penuh
@@ -63,19 +75,28 @@
   const btn = document.getElementById("temaBtn");
   if (!btn) return;
 
+  const URUTAN = ["dark", "light", "hacker"];                 // urutan muter tombolnya
+  const IKON = { dark: "🌙", light: "☀️", hacker: "💻" };      // ikon = tema BERIKUTNYA
+
   let tema = "dark";
-  try { tema = localStorage.getItem("tema") || "dark"; } catch (err) {}
+  try {
+    const s = localStorage.getItem("tema");
+    if (URUTAN.includes(s)) tema = s;                         // cuma terima nilai yang valid
+  } catch (err) {}
 
   function pasang(t) {
     tema = t;
-    if (t === "light") root.setAttribute("data-theme", "light");
-    else root.removeAttribute("data-theme");
-    btn.textContent = t === "light" ? "🌙" : "☀️";
+    if (t === "dark") root.removeAttribute("data-theme");    // gelap = tanpa atribut
+    else root.setAttribute("data-theme", t);                  // "light" atau "hacker"
+    btn.textContent = IKON[t];
     try { localStorage.setItem("tema", t); } catch (err) {}
   }
 
-  btn.addEventListener("click", () => pasang(tema === "dark" ? "light" : "dark"));
-  pasang(tema);   // pasang tema tersimpan saat halaman dibuka
+  // klik: maju ke tema berikutnya; % bikin habis hacker balik lagi ke dark
+  btn.addEventListener("click", () => {
+    pasang(URUTAN[(URUTAN.indexOf(tema) + 1) % URUTAN.length]);
+  });
+  pasang(tema);
 })();
 
 
@@ -246,6 +267,19 @@
   const SEG = 8, SEGLEN = 22;    // jumlah ruas tali & panjang tiap ruas
   const GRAVITY = 0.55;          // makin besar makin berat
   const DAMP = 0.995;            // makin dekat 1 makin lama goyangnya
+    // ---------- Sisi belakang kartu (GANTI isinya pakai kontak asli lu) ----------
+  const KONTAK = [
+    ["EMAIL", "doniharpala@gmail.com"],
+    ["INSTAGRAM", "@d0nnzzz_"],
+    ["TIKTOK", "@apasaja1028"],
+    ["GITHUB", "github.com/doniharpala"],
+    ["LOKASI", "Pasaman Timur"],
+  ];
+
+  // ---------- Status balik kartu ----------
+  let flipTarget = 0;   // 0 = sisi depan, 1 = sisi belakang
+  let flipAngle = 0;    // sudut putar sekarang, 0 sampai 3.14 (Math.PI)
+  let tap = null;       // catatan awal klik, buat bedain "klik" dari "tarik"
 
   let W, H, dpr, pts, cons, rope, card, drag = null;
   //  pts  = semua titik     cons = semua "ikatan" antar titik
@@ -351,6 +385,9 @@
       c.fillStyle = "#cbd5e1"; c.fillRect(fx, fy, fw, fh);
       c.fillStyle = "#64748b"; c.font = "14px sans-serif"; c.textAlign = "center";
       c.fillText("taruh assets/doni1.jpeg", CW / 2, fy + fh / 2);
+          c.fillStyle = "#94a3b8";
+    c.font = "10px sans-serif";
+    c.fillText("klik kartu untuk balik", CW / 2, 308);
     }
     c.restore();
 
@@ -413,12 +450,60 @@
     const ux = { x: (B.x - A.x) / CW, y: (B.y - A.y) / CW };   // arah "kanan" kartu
     const uy = { x: (D.x - A.x) / CH, y: (D.y - A.y) / CH };   // arah "bawah" kartu
     c.setTransform(dpr * ux.x, dpr * ux.y, dpr * uy.x, dpr * uy.y, dpr * A.x, dpr * A.y);
+        // efek balik: lebar kartu mengecil ke hampir 0, lalu membesar lagi
+    // cos(0) = 1 (penuh), cos(90°) = 0 (tipis), cos(180°) = -1 (penuh lagi)
+    const s = Math.cos(flipAngle);
+    c.translate(CW / 2, 0);                              // pindah titik poros ke tengah kartu
+    c.scale(Math.max(Math.abs(s), 0.001), 1);            // kecilin lebar, abs() biar nggak kebalik
+    c.translate(-CW / 2, 0);
+
     c.shadowColor = "rgba(0,0,0,0.5)"; c.shadowBlur = 25; c.shadowOffsetY = 10;
-    drawCardContent();
+    if (s >= 0) drawCardContent();                       // separuh pertama: sisi depan
+    else drawCardBack();                                 // separuh kedua: sisi belakang
+    c.shadowColor = "transparent";
+      // ---------- Sisi belakang kartu ----------
+  function drawCardBack() {
+    c.fillStyle = "#f5f1e6";                                      // badan kartu
+    c.beginPath(); c.roundRect(0, 0, CW, CH, 14); c.fill();
+
+    c.fillStyle = "#050816";                                      // lubang gantungan
+    c.beginPath(); c.roundRect(CW / 2 - 22, 12, 44, 9, 5); c.fill();
+
+    c.textAlign = "center";                                       // judul + garis pemisah
+    c.fillStyle = "#111827";
+    c.font = "bold 20px sans-serif";
+    c.fillText("HUBUNGI SAYA", CW / 2, 56);
+    c.fillStyle = "#cbd5e1";
+    c.fillRect(30, 68, CW - 60, 2);
+
+    c.textAlign = "left";                                         // daftar kontak dari KONTAK
+    let y = 100;
+    for (const [label, nilai] of KONTAK) {
+      c.fillStyle = "#64748b";
+      c.font = "bold 10px sans-serif";
+      c.fillText(label, 24, y);
+      c.fillStyle = "#111827";
+      c.font = "13px sans-serif";
+      c.fillText(nilai, 24, y + 17);
+      y += 40;                                                    // jarak antar baris
+    }
+
+    c.textAlign = "center";
+    c.fillStyle = "#94a3b8";
+    c.font = "10px sans-serif";
+    c.fillText("klik kartu untuk balik", CW / 2, CH - 16);
+  }
     c.shadowColor = "transparent";
   }
 
-  function loop() { step(); draw(); requestAnimationFrame(loop); }
+    function loop() {
+    // sudut ngejar target pelan-pelan (pola yang sama kayak cahaya kursor)
+    const target = flipTarget * Math.PI;
+    flipAngle += (target - flipAngle) * 0.12;
+    if (Math.abs(target - flipAngle) < 0.001) flipAngle = target;   // dekat banget? pas-in
+
+    step(); draw(); requestAnimationFrame(loop);
+  }
 
   // ---------- Tarik pakai mouse / jari ----------
   // posisi kursor dihitung relatif ke kanvas
@@ -453,8 +538,21 @@
     if (!drag) return;
     const m = pos(e);
     drag.x = m.x; drag.y = m.y;
+        tap = { x: m.x, y: m.y, t: performance.now() };   // catat posisi + waktu awal sentuh
   });
-  const release = () => { drag = null; cv.style.cursor = "grab"; };
+    const release = (e) => {
+    // klik = kursor hampir nggak gerak (<6px) dan cepat (<300ms)
+    if (tap && e && e.type === "pointerup") {
+      const m = pos(e);
+      if (Math.hypot(m.x - tap.x, m.y - tap.y) < 6 && performance.now() - tap.t < 300) {
+        flipTarget = flipTarget ? 0 : 1;               // bolak-balik 0 <-> 1
+        card.forEach((p) => (p.px -= 4));              // dorongan kecil biar kartu ikut goyang
+      }
+    }
+    tap = null;
+    drag = null;
+    cv.style.cursor = "grab";
+  };
   cv.addEventListener("pointerup", release);
   cv.addEventListener("pointercancel", release);
 
@@ -549,7 +647,7 @@
   const formKomentar = document.getElementById("formKomentar");
   if (!formPesan || !formKomentar) return;
 
-  const EMAIL = "emaillu@example.com";   // GANTI pakai email lu
+  const EMAIL = "doniharpala@gmail.com";   // GANTI pakai email lu
 
   // ---------- A. Kirim pesan lewat email ----------
   formPesan.addEventListener("submit", (e) => {
@@ -907,3 +1005,131 @@
   }
   loop();
 })();
+
+// =========================================
+// SALAM SESUAI JAM
+// new Date().getHours() ngasih jam di perangkat pengunjung (0 sampai 23).
+// Kondisinya dicek dari yang paling kecil ke besar. Begitu satu cocok,
+// sisanya dilewat (itu gunanya "else if").
+// =========================================
+(function () {
+  const el = document.getElementById("salam");
+  if (!el) return;
+
+  const jam = new Date().getHours();
+  let ikon, salam, catatan = "";
+
+  if (jam < 4)       { ikon = "🌙"; salam = "Selamat malam"; catatan = " – masih melek jam segini?"; }
+  else if (jam < 11) { ikon = "🌅"; salam = "Selamat pagi"; }
+  else if (jam < 15) { ikon = "☀️"; salam = "Selamat siang"; }
+  else if (jam < 18) { ikon = "🌇"; salam = "Selamat sore"; }
+  else               { ikon = "🌙"; salam = "Selamat malam"; }
+
+  el.textContent = ikon + " " + salam + catatan;
+})();
+
+// =========================================
+// MUSIK LATAR + TOMBOL PUTAR/STOP
+// Browser melarang suara muncul sebelum pengunjung berinteraksi.
+// Jadi: coba putar pas dibuka. Kalau diblok (hampir selalu),
+// musik baru mulai di klik / tombol keyboard pertama.
+// play() mengembalikan Promise: .then = berhasil, .catch = diblok.
+// =========================================
+(function () {
+  const audio = document.getElementById("bgm");
+  const btn = document.getElementById("musikBtn");
+  if (!audio || !btn) return;
+
+  const AUTO_MULAI = true;   // false = musik cuma jalan kalau tombolnya dipencet
+  audio.volume = 0.4;        // 0 sampai 1, 0.4 = pelan biar nggak ngagetin
+
+  // ingat pilihan pengunjung dari kunjungan sebelumnya ("on" / "off")
+  let pilihan = null;
+  try { pilihan = localStorage.getItem("musik"); } catch (err) {}
+  function simpan(v) { try { localStorage.setItem("musik", v); } catch (err) {} }
+
+  // ikon + label ngikutin keadaan audio sebenarnya
+  function tampil() {
+    const main = !audio.paused;
+    btn.textContent = main ? "🔊" : "🔇";
+    btn.classList.toggle("main", main);
+    btn.setAttribute("aria-label", main ? "Hentikan musik" : "Putar musik");
+  }
+  audio.addEventListener("play", tampil);
+  audio.addEventListener("pause", tampil);
+
+  // ---------- menunggu interaksi pertama ----------
+  const PEMICU = ["pointerup", "keydown"];   // pointerup: tap di HP, keydown: keyboard
+  function pertamaKali(e) {
+    if (btn.contains(e.target)) return;      // kalau yang diklik tombol musik, biar tombolnya yang urus
+    hapusPendengar();
+    if (audio.paused) audio.play().catch(() => {});
+  }
+  function pasangPendengar() { PEMICU.forEach((n) => document.addEventListener(n, pertamaKali)); }
+  function hapusPendengar() { PEMICU.forEach((n) => document.removeEventListener(n, pertamaKali)); }
+
+  // ---------- tombol: putar / stop ----------
+  btn.addEventListener("click", () => {
+    hapusPendengar();
+    if (audio.paused) {
+      audio.play().catch(() => {});
+      simpan("on");
+    } else {
+      audio.pause();
+      simpan("off");
+    }
+  });
+
+  // ---------- pas halaman dibuka ----------
+  tampil();
+  if (AUTO_MULAI && pilihan !== "off") {
+    audio.play().catch(() => pasangPendengar());   // diblok? tunggu interaksi pertama
+  }
+})();
+
+// =========================================
+// KARTU PROJEK MIRING NGIKUTIN KURSOR
+// Posisi kursor di dalam kartu diubah jadi angka 0 sampai 1:
+//   px = 0 (kiri) ... 1 (kanan),  py = 0 (atas) ... 1 (bawah)
+// (px - 0.5) bikin tengah = 0, kiri = -0.5, kanan = +0.5.
+// Dikali 2 * MAKS, jadi sudutnya maksimal +-MAKS derajat.
+// =========================================
+(function () {
+  // HP (tanpa kursor) dan yang matiin animasi: skip
+  if (window.matchMedia("(hover: none)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const MAKS = 8;   // sudut miring maksimal (derajat), naikin kalau mau lebih dramatis
+
+  document.querySelectorAll("#portfolio .project").forEach((card) => {
+
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();          // posisi & ukuran kartu di layar
+      const px = (e.clientX - r.left) / r.width;       // 0 sampai 1, kiri ke kanan
+      const py = (e.clientY - r.top) / r.height;       // 0 sampai 1, atas ke bawah
+
+      card.classList.add("tilt-aktif");
+      card.style.setProperty("--ry", (px - 0.5) * 2 * MAKS + "deg");   // kanan = miring ke kanan
+      card.style.setProperty("--rx", (0.5 - py) * 2 * MAKS + "deg");   // atas = miring ke atas
+      card.style.setProperty("--mx", px * 100 + "%");                  // posisi kilau
+      card.style.setProperty("--my", py * 100 + "%");
+    });
+
+    // kursor keluar: balik rata pelan-pelan
+    card.addEventListener("pointerleave", () => {
+      card.classList.remove("tilt-aktif");   // transisi balik ke yang lambat (0.45s)
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+    });
+  });
+})();
+
+// =========================================
+// TEKS GLITCH: ISI data-text OTOMATIS
+// CSS butuh salinan teks di atribut data-text.
+// Daripada ngetik dua kali di HTML (dan bisa beda), salin otomatis
+// dari isi elemennya sendiri (textContent).
+// =========================================
+document.querySelectorAll(".glitch").forEach((el) => {
+  el.setAttribute("data-text", el.textContent);
+});

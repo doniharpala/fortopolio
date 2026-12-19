@@ -52,6 +52,8 @@
   </nav>
 
   <button class="tema" id="temaBtn" aria-label="Ganti tema">☀️</button>
+  <audio id="bgm" src="assets/musik.mp3" loop preload="none"></audio>
+  <button class="musik-btn" id="musikBtn" aria-label="Putar musik" title="Musik">🔇</button>
 
   <button class="hamburger" id="hamburger" aria-label="Buka menu" aria-expanded="false">
   <span></span>
@@ -62,6 +64,7 @@
   <!-- ========== 4. HERO (halaman depan) ========== -->
   <section id="home" class="hero">
     <div class="hero-text">
+      <div class="salam" id="salam"></div>
       <h1>Welcome to <br><span>My Portfolio</span></h1>
 
       <!-- teks ketikan, diisi oleh script.js -->
@@ -75,6 +78,7 @@
       <div class="hero-buttons">
         <a href="#portfolio" class="btn btn-primary">Lihat Projek</a>
         <a href="#contact" class="btn btn-ghost">Hubungi Saya</a>
+        <a href="assets/CV-Doni-Harpala.pdf" class="btn btn-cv" download="CV-Doni-Harpala.pdf">⬇ Download CV</a>
       </div>
     </div>
 
@@ -85,8 +89,9 @@
 
   <!-- ========== 4. ABOUT ME ========== -->
   <section id="about" class="section reveal tentang">
+    
     <h2 class="tentang-title">About Me</h2>
-
+    <strong class="glitch">Doni Harpala</strong>
     <div class="tentang-grid">
 
       <!-- foto bulat + cincin + badge melayang -->
@@ -387,7 +392,7 @@
     <div class="footer-atas">
 
       <div class="footer-brand">
-        <h3>Donnzzs.dev</h3>
+        <h3 class="glitch">Donnzzs.dev</h3>
         <p>Belajar membangun web dari nol, satu baris kode dalam satu waktu.</p>
       </div>
 
@@ -409,15 +414,12 @@
           <a href="https://tiktok.com/@usernamelu" target="_blank" rel="noopener" aria-label="TikTok">TT</a>
         </div>
       </div>
-
     </div>
-
     <div class="footer-bawah">
       <span>&copy; 2026 Doni Harpala. All rights reserved.</span>
       <a href="#home" class="ke-atas">Kembali ke Atas ↑</a>
     </div>
   </footer>
-
 
   <!-- JavaScript selalu paling bawah, biar semua elemen di atas udah ada duluan -->
   <script src="script.js"></script>
