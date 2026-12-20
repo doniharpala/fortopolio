@@ -2037,3 +2037,110 @@ section[id] { scroll-margin-top: 20px; }
 [data-theme="hacker"] .footer-ikon a,
 [data-theme="hacker"] .ke-atas { color: #00c850; }
 [data-theme="hacker"] .footer-bawah { color: #009940; border-top-color: rgba(0, 255, 102, 0.2); }
+
+/* =========================================
+   COUNTER WAKTU NGODING (di About)
+   ========================================= */
+.hitung {
+  margin-bottom: 28px;
+  padding: 14px 18px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+.hitung-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #94a3b8;
+}
+.hitung-isi { font-size: 15px; color: #cbd5e1; }
+.hitung-isi b {
+  font-size: 22px;
+  color: #60a5fa;
+  font-variant-numeric: tabular-nums;   /* lebar angka seragam, biar nggak goyang tiap detik */
+}
+
+/* tema terang */
+[data-theme="light"] .hitung { background: rgba(255, 255, 255, 0.85); border-color: rgba(0, 0, 0, 0.08); }
+[data-theme="light"] .hitung-label { color: #64748b; }
+[data-theme="light"] .hitung-isi { color: #334155; }
+[data-theme="light"] .hitung-isi b { color: #2563eb; }
+
+/* tema hacker */
+[data-theme="hacker"] .hitung { background: rgba(0, 18, 4, 0.8); border-color: rgba(0, 255, 102, 0.25); }
+[data-theme="hacker"] .hitung-label { color: #00aa44; }
+[data-theme="hacker"] .hitung-isi { color: #00c850; }
+[data-theme="hacker"] .hitung-isi b { color: #00ff66; }
+
+/* =========================================
+   TOMBOL SALIN EMAIL + TOAST
+   Numpang gaya .sosmed (kotak sosmed yang udah ada)
+   ========================================= */
+.salin {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ikon.mail { background: #2563eb; color: #fff; }
+
+.salin-aksi {
+  margin-left: auto;                 /* dorong ke kanan */
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #60a5fa;
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  border-radius: 999px;
+}
+
+/* notifikasi kecil di bawah layar */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 20px);   /* mulai agak turun */
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(96, 165, 250, 0.5);
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;               /* klik tembus */
+  z-index: 80;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.toast.tampil { opacity: 1; transform: translate(-50%, 0); }
+
+/* tema terang */
+[data-theme="light"] .salin-aksi { color: #2563eb; border-color: rgba(37, 99, 235, 0.4); }
+
+/* tema hacker */
+[data-theme="hacker"] .ikon.mail { background: #00b84a; color: #000; }
+[data-theme="hacker"] .salin-aksi { color: #00ff66; border-color: rgba(0, 255, 102, 0.4); }
+[data-theme="hacker"] .toast { color: #00ff66; background: rgba(0, 10, 2, 0.95); border-color: rgba(0, 255, 102, 0.5); }
+
+/* =========================================
+   INTRO DILEWATI (sesi kedua dst)
+   Salam di hero tadinya nunggu 2 detik biar muncul setelah intro.
+   Kalau intro nggak ada, nunggunya nggak perlu.
+   ========================================= */
+.tanpa-intro .hero .salam { animation-delay: 0.2s; }
+
+/* petunjuk kecil di intro (opsional, lihat HTML bawah) */
+.intro-skip {
+  display: block;
+  margin-top: 22px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #94a3b8;
+  opacity: 0;
+  animation: masuk 1s ease 1.2s both;   /* muncul pelan setelah 1,2 detik */
+}
+[data-theme="light"] .intro-skip { color: #475569; }
+[data-theme="hacker"] .intro-skip { color: #00aa44; }

@@ -109,6 +109,17 @@
   const intro = document.getElementById("intro");
   if (!intro) return;
 
+  // sudah pernah lihat intro di sesi ini? langsung buang tanpa animasi.
+  // sessionStorage = memori browser yang hilang pas tab ditutup (beda sama localStorage).
+  let sudahLihat = false;
+  try { sudahLihat = sessionStorage.getItem("introSudah") === "1"; } catch (err) {}
+
+  if (sudahLihat) {
+    intro.remove();
+    document.documentElement.classList.add("tanpa-intro");   // penanda buat CSS (lihat bawah)
+    return;                                                  // sisa kode di bawah nggak dijalanin
+  }
+
   const TAHAN = 2200;   // minimal intro tampil (ms)
   const MAKS = 6000;    // pengaman: paling lama 6 detik apa pun yang terjadi
   const mulai = performance.now();
@@ -116,21 +127,27 @@
 
   document.body.style.overflow = "hidden";   // kunci scroll selama intro
 
-  function tutup() {
+  // langsung = true: lewatin sisa waktu tunggu (dipakai pas intro diklik)
+  function tutup(langsung) {
     if (sudah) return;       // jangan jalan dua kali
     sudah = true;
-    const sisa = Math.max(0, TAHAN - (performance.now() - mulai));
+    try { sessionStorage.setItem("introSudah", "1"); } catch (err) {}   // catat: intro udah ditonton
+
+    const sisa = langsung ? 0 : Math.max(0, TAHAN - (performance.now() - mulai));
     setTimeout(() => {
       intro.classList.add("selesai");
-      document.body.style.overflow = "";     // buka kunci scroll
-      setTimeout(() => intro.remove(), 1400); // tunggu animasi memudar, lalu hapus
+      document.body.style.overflow = "";       // buka kunci scroll
+      setTimeout(() => intro.remove(), 1400);  // tunggu animasi memudar, lalu hapus
     }, sisa);
   }
 
   // tunggu semua gambar selesai dimuat, atau paksa tutup di 6 detik
   if (document.readyState === "complete") tutup();
-  else window.addEventListener("load", tutup);
-  setTimeout(tutup, MAKS);
+  else window.addEventListener("load", () => tutup());
+  setTimeout(() => tutup(), MAKS);
+
+  // klik di mana aja = lewati
+  intro.addEventListener("click", () => tutup(true));
 })();
 
 
@@ -801,7 +818,7 @@
     portfolio: {
       judul: "Website Portfolio",
       kategori: "WEB DEVELOPMENT",
-      deskripsi: "Deskripsi proyek ini bisa lu ubah sendiri nanti.",
+      deskripsi: "Wep Fortopolio merupakan website tentang menjelaskan diri sendirr.",
       gambar: [
         "assets/porto2.png",
         "assets/porto1.png",
@@ -809,8 +826,13 @@
       ],
       teknologi: ["HTML", "CSS", "JavaScript"],
       fitur: [
-        "Fitur pertama bisa lu ubah nanti.",
-        "Fitur kedua bisa lu ubah nanti."
+        "Fitur Pertama Menampilkan Jumlah Projek",
+        "Fitur kedua Menampilkan seberapa masih skill",
+        "Fitur ketiga Pemutar musik",
+        "Fitur Keempat Kontak yng bisa dihubungi",
+        "Fitur Kelima Fitur Tema",
+        "Fitur Keenam Menampilkan Film",
+        "Fitur Ketujuh Dowload CV"
       ]
     }
   };
@@ -1133,3 +1155,93 @@
 document.querySelectorAll(".glitch").forEach((el) => {
   el.setAttribute("data-text", el.textContent);
 });
+
+// =========================================
+// COUNTER: SUDAH BERAPA LAMA NGODING
+// Alurnya: selisih = sekarang - tanggal mulai (dalam milidetik),
+// lalu dipecah jadi hari, jam, menit, detik pakai pembagian dan sisa bagi (%).
+// setInterval(fungsi, 1000) = panggil fungsi itu tiap 1000 ms (1 detik).
+// =========================================
+(function () {
+  const el = document.getElementById("hitungHari");
+  if (!el) return;
+
+  // GANTI pakai tanggal lu mulai belajar ngoding (format: TAHUN-BULAN-TANGGAL).
+  // Pakai tanggal yang beneran bisa lu pertanggungjawabkan.
+  const MULAI = new Date("2026-09-01T00:00:00");   // ← ganti angkanya
+
+  // padStart(2, "0"): angka 5 jadi "05", biar jam/menit/detik selalu 2 digit
+  const dua = (n) => String(n).padStart(2, "0");
+
+  function tick() {
+    // Math.max(0, ...) biar nggak minus kalau tanggalnya salah (di masa depan)
+    const total = Math.max(0, Math.floor((Date.now() - MULAI.getTime()) / 1000));   // total detik
+
+    const hari = Math.floor(total / 86400);          // 86400 detik = 1 hari
+    const jam = Math.floor((total % 86400) / 3600);  // sisa setelah hari, bagi 3600
+    const menit = Math.floor((total % 3600) / 60);
+    const detik = total % 60;
+
+    el.innerHTML =
+      "<b>" + hari.toLocaleString("id-ID") + "</b> hari " +
+      "<b>" + dua(jam) + "</b> jam " +
+      "<b>" + dua(menit) + "</b> menit " +
+      "<b>" + dua(detik) + "</b> detik";
+  }
+
+  tick();                    // tampil langsung, jangan nunggu 1 detik pertama
+  setInterval(tick, 1000);   // lalu perbarui tiap detik
+})(); 
+
+// =========================================
+// TOMBOL SALIN EMAIL + TOAST
+// navigator.clipboard.writeText() = salin teks ke clipboard.
+// Dia async (hasilnya janji/Promise), jadi dipakai await di dalam try:
+// kalau berhasil lanjut, kalau ditolak browser masuk ke catch.
+// =========================================
+(function () {
+  const btn = document.getElementById("salinEmail");
+  if (!btn) return;
+
+  const email = btn.dataset.email;                       // alamat dari atribut data-email
+  const teksEmail = btn.querySelector(".salin-email");
+  const aksi = btn.querySelector(".salin-aksi");
+  teksEmail.textContent = email;                         // tampilkan alamatnya di tombol
+
+  // toast dibikin lewat JS, jadi HTML nggak perlu diubah lagi
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.setAttribute("role", "status");                  // dibacain screen reader
+  document.body.appendChild(toast);
+
+  let timer;
+  function kabari(pesan) {
+    toast.textContent = pesan;
+    toast.classList.add("tampil");
+    aksi.textContent = pesan.includes("✓") ? "Tersalin ✓" : "Salin";
+    clearTimeout(timer);                                 // klik beruntun: reset hitungan mundurnya
+    timer = setTimeout(() => {
+      toast.classList.remove("tampil");
+      aksi.textContent = "Salin";
+    }, 2000);
+  }
+
+  btn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      kabari("Tersalin ✓");
+    } catch (err) {
+      // cadangan buat browser lama: bikin textarea tak terlihat, pilih, lalu copy
+      const t = document.createElement("textarea");
+      t.value = email;
+      t.style.position = "fixed";
+      t.style.opacity = "0";
+      document.body.appendChild(t);
+      t.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      t.remove();
+      kabari(ok ? "Tersalin ✓" : "Gagal menyalin, salin manual ya");
+    }
+  });
+})();

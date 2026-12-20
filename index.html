@@ -4,6 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Doni Harpala | Portfolio</title>
+    <meta name="description" content="Portofolio Doni Harpala, mahasiswa Teknik Informatika UPI YPTK yang lagi belajar web development. Lihat projek, skill, dan cara menghubungi.">
+  <meta name="theme-color" content="#050816">
+
+  <!-- favicon -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <!-- preview link (WhatsApp, Telegram, Discord, dll) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="Doni Harpala | Portfolio">
+  <meta property="og:description" content="Mahasiswa Teknik Informatika yang lagi belajar bikin web dari nol. Lihat projek dan skill gua di sini.">
+  <meta property="og:url" content="https://doniharpala.github.io/porto2/">
+  <meta property="og:image" content="https://doniharpala.github.io/porto2/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -114,10 +131,10 @@
 
         <!-- angka menghitung naik dari 0 sampai data-target -->
         <div class="stats">
-          <div class="stat"><b data-target="18">0</b><small>Tahun</small></div>
-          <div class="stat"><b data-target="5">0</b><small>Projek</small></div>
-          <div class="stat"><b data-target="2">0</b><small>Bahasa dipelajari</small></div>
-        </div>
+        <div class="stat"><b data-target="18">0</b><small>Tahun</small></div>
+        <div class="stat"><b data-target="2">0</b><small>Projek</small></div>
+        <div class="stat"><b data-target="6">0</b><small>Teknologi dipelajari</small></div> 
+      </div>
 
         <!-- bar skill: ubah angka --v untuk ngatur panjang bar -->
         <div class="bars">
@@ -127,8 +144,11 @@
           <div class="bar"><span class="label">Python</span><div class="track"><i style="--v:60%"></i></div></div>
           <div class="bar"><span class="label">PHP</span><div class="track"><i style="--v:40%"></i></div></div>
         </div>
-
-        <a href="#contact" class="btn btn-primary">Hubungi Saya</a>
+        <!-- counter: sudah berapa lama ngoding (diisi script.js) -->
+    <div class="hitung">
+      <span class="hitung-label">⏳ Udah ngoding selama</span>
+      <div class="hitung-isi" id="hitungHari"></div>
+    </div>
       </div>
     </div>
 
@@ -141,7 +161,7 @@
 
       <div class="tl-item reveal">
         <span class="tl-dot"></span>
-        <span class="tl-tahun">20XX – 2026</span>
+        <span class="tl-tahun">2022 – 2026</span>
         <h4>SMK 1 Lubuk Sikaping</h4>
         <p>Pertama kali kenal komputer dan mulai penasaran sama dunia coding.</p>
       </div>
@@ -166,7 +186,6 @@
         <h4>Bikin Portofolio Ini</h4>
         <p>Lagi memperdalam JavaScript sambil ngerapihin website ini sedikit demi sedikit.</p>
       </div>
-
     </div>
   </section>  <!-- ← penutup section About yang udah ada -->
 
@@ -347,23 +366,24 @@
         </form>
 
         <h4 class="findme">FIND ME</h4>
-        <a class="sosmed" href="https://instagram.com/" target="_blank" rel="noopener">
+        <button type="button" class="sosmed salin" id="salinEmail" data-email="emaillu@example.com">
+          <span class="ikon mail">✉</span>
+          <span><b>Email</b><small class="salin-email"></small></span>
+          <span class="salin-aksi">Salin</span>
+        </button>
+        <a class="sosmed" href="https://instagram.com/d0nnzzz_" target="_blank" rel="noopener">
           <span class="ikon ig">IG</span>
-          <span><b>Instagram</b><small>@usernamelu</small></span>
+          <span><b>Instagram</b><small>@d0nnzzz_</small></span>
         </a>
-        <a class="sosmed" href="https://vm.tiktok.com/ZS9afarrTQMQR-bqRaT/" target="_blank" rel="noopener">
+        <a class="sosmed" href="https://www.tiktok.com/@apasaja1028" target="_blank" rel="noopener">
           <span class="ikon tt">TT</span>
-          <span><b>TikTok</b><small>@usernamelu</small></span>
+          <span><b>TikTok</b><small>@apasaja1028</small></span>
         </a>
-        <a class="sosmed" href="https://github.com/usernamelu" target="_blank" rel="noopener">
+        <a class="sosmed" href="https://github.com/doniharpala" target="_blank" rel="noopener">
           <span class="ikon gh">GH</span>
-          <span><b>GitHub</b><small>@usernamelu</small></span>
+          <span><b>GitHub</b><small>@doniharpala</small></span>
         </a>
       </div>
-
-      
-
-      
 
       <!-- kartu kanan: komentar -->
       <div class="kartu">
@@ -409,9 +429,9 @@
       <div class="footer-kolom">
         <h4>TERHUBUNG</h4>
         <div class="footer-ikon">
-          <a href="https://github.com/usernamelu" target="_blank" rel="noopener" aria-label="GitHub">GH</a>
-          <a href="https://instagram.com/usernamelu" target="_blank" rel="noopener" aria-label="Instagram">IG</a>
-          <a href="https://tiktok.com/@usernamelu" target="_blank" rel="noopener" aria-label="TikTok">TT</a>
+          <a href="https://github.com/doniharpala" target="_blank" rel="noopener" aria-label="GitHub">GH</a>
+<a href="https://instagram.com/d0nnzzz_" target="_blank" rel="noopener" aria-label="Instagram">IG</a>
+<a href="https://www.tiktok.com/@apasaja1028" target="_blank" rel="noopener" aria-label="TikTok">TT</a>
         </div>
       </div>
     </div>
